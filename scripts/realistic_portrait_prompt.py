@@ -13,7 +13,6 @@ Style goal: realistic faces/bodies, artistic cinematic lighting, subtle retro-fu
 from __future__ import annotations
 
 import hashlib
-import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -29,13 +28,9 @@ from portrait_prompt import (  # noqa: E402
     _map_aspectos,
     _map_rasgos,
     _map_vestidura,
-    _tags_of,
-    _slug,
 )
 
-# ---------------------------------------------------------------------------
 # Realistic style base prompts (different from poster propaganda)
-# ---------------------------------------------------------------------------
 
 REALISTIC_SHARED_POS = (
     "score_9, score_8_up, score_7_up, rating_safe, solo, one person, "
@@ -71,22 +66,19 @@ _REALISTIC_ARMY_CLAUSES: dict[str, str] = {
     ),
 }
 
-# Optional light artistic enhancement
 _ARTISTIC_TOUCH = "artistic yet photoreal, subtle painterly detail in shadows and highlights, high fidelity"
 
 # Limited futuristic gadget flavor (respect anatema + canon)
 _GADGET_CLAUSE = "subtle low-tech gadgets only: worn analog comms, mechanical iron rifle, sanctified relic badge or ribbon, canvas webbing"
 
-# Engine defaults (same res/seed logic as main for comparability)
+# Engine defaults (resolution and seed logic match portrait_prompt; steps differ)
 WIDTH = 832
 HEIGHT = 1344
 STEPS = 28
 CFG = 7.0
 SAMPLER = "dpmpp_2m"
-SCHEDULER = "karras"
 DENOISE = 1.0
 
-# Pony needs different emphasis and clip skip often
 PONY_MODEL_HINTS = ("pony",)
 
 def _deterministic_seed(slug: str) -> int:
@@ -132,7 +124,6 @@ def build_realistic_prompt(
 
     subject_block = _build_subject_block(record)
 
-    # Model specific prefix
     if _is_pony(model):
         # Pony likes source_pony + detailed descriptors + scores already in base
         model_prefix = "source_pony, rating_safe, "
@@ -150,7 +141,6 @@ def build_realistic_prompt(
 
     positive = ", ".join([p for p in pos_parts if p])
 
-    # For pony we can be a bit more tolerant in neg or keep strict
     negative = REALISTIC_SHARED_NEG
 
     seed = _deterministic_seed(slug)
@@ -167,7 +157,7 @@ def build_realistic_prompt(
         "filename_prefix": f"syv_realistic_{slug}",
         "model": model,
         "steps": 4 if "lightning" in model.lower() and "4step" in model.lower() else (8 if "lightning" in model.lower() else STEPS),
-        "cfg": 1.5 if "lightning" in model.lower() else CFG,  # lightning typical low cfg
+        "cfg": 1.5 if "lightning" in model.lower() else CFG,
         "sampler": "dpmpp_sde" if "lightning" in model.lower() else SAMPLER,
         "scheduler": "karras",
         "denoise": DENOISE,

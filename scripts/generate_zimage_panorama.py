@@ -9,7 +9,7 @@ Grafo fiel al template oficial `image_z_image_turbo.json`:
 Uso:
   python3 generate_zimage_panorama.py [--limit N] [--only slug] [--seed-base 1000]
 """
-import argparse, json, time, urllib.request, urllib.error, sys
+import argparse, json, time, urllib.request, urllib.error
 from pathlib import Path
 
 COMFY = "http://127.0.0.1:8188"

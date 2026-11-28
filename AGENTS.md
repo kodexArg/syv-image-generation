@@ -19,7 +19,7 @@ calibran las próximas generaciones. Ese loop es el corazón del repo.
 Los **sujetos a retratar no se inventan acá**: viven en el repo hermano
 **`syv-pj`**. Sus **personajes mock** son la materia prima:
 
-- **Ubicación:** `../syv-pj/resources/personajes/*.md` (34 fichas, por facción:
+- **Ubicación:** `../syv-pj/resources/personajes/*.md` (39 fichas, por facción:
   Fuerzas Armadas/Confederación · Resistencia Subterránea/Ejército Rojo ·
   Iglesia/Inquisición · facciones menores). Índice en `_moc-personajes.md`.
 - **Resolución de path** (scripts), en orden:
@@ -156,7 +156,7 @@ lenguaje natural, ignora booru tags).
 | VAE | `ae.safetensors` | `VAELoader` |
 
 Fuente: HF `Comfy-Org/z_image_turbo` (sin token de acceso).
-Workflow: `workflows/syv_zimage_turbo.json`.
+Workflow: `workflows/backup/syv_zimage_turbo.json`.
 
 ### Receta
 
@@ -215,14 +215,15 @@ la Cinematic Portrait Lighting LoRA.
    vía la MCP `markdown-vault-syv`. Este repo no escribe en la SSOT.
 5. **Python > Bash**, `uv` para paquetes. Scripts con shebang.
 6. **`docs/`** queda solo para guías de referencia (`comfyui-setup.md`,
-   `workflow.md`), no para registrar generaciones.
+   `workflow.md`, `z-image-turbo.md`, `findings-acuarela-calibracion.md`), no
+   para registrar generaciones.
 
 ## Input para entrenamiento de LoRAs SyV
 
 El input para entrenar un LoRA de SyV es un dataset de pares imagen + caption
 (80-150 imágenes para un primer LoRA de estilo viable).
 
-- Imágenes: de los 34 personajes mock de `../syv-pj/resources/personajes/*.md`.
+- Imágenes: de los 39 personajes mock de `../syv-pj/resources/personajes/*.md`.
 - Estructura para trainers (Kohya_ss / OneTrainer / Ostris AI Toolkit):
   ```
   training/<nombre-lora>/dataset/<repeats>_<trigger>/<nombre>.png + <nombre>.txt

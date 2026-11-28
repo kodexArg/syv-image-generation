@@ -92,9 +92,7 @@ import hashlib
 import re
 from typing import Any
 
-# ---------------------------------------------------------------------------
 # Shared base prompts (locked style — do not edit)
-# ---------------------------------------------------------------------------
 
 SHARED_POS = (
     "score_9, score_8_up, score_7_up, rating_safe, solo, one person, "
@@ -141,9 +139,7 @@ _INQUISITOR_CLAUSE = (
     "inquisitor crusader, dark cassock and red sash, consecrated sword"
 )
 
-# ---------------------------------------------------------------------------
 # Engine parameters
-# ---------------------------------------------------------------------------
 
 WIDTH = 832
 HEIGHT = 1344
@@ -154,9 +150,7 @@ SCHEDULER = "karras"
 DENOISE = 1.0
 MODEL = "zavyfantasiaxlPDXL_v20.safetensors"
 
-# ---------------------------------------------------------------------------
 # Helpers
-# ---------------------------------------------------------------------------
 
 _SLUG_RE = re.compile(r"\[\[([^\]|]+)(?:\|[^\]]*)?\]\]")
 
@@ -191,9 +185,7 @@ def _deterministic_seed(slug: str) -> int:
     return int.from_bytes(digest[:4], "big") & 0x7FFFFFFF
 
 
-# ---------------------------------------------------------------------------
 # Mapping catalogs
-# ---------------------------------------------------------------------------
 
 def _map_subject(record: dict[str, Any]) -> str:
     """age + gender + attributes → portrait subject phrase."""
@@ -390,9 +382,7 @@ def _is_inquisition(record: dict[str, Any]) -> bool:
     )
 
 
-# ---------------------------------------------------------------------------
 # Public API
-# ---------------------------------------------------------------------------
 
 def build_prompt(record: dict[str, Any]) -> dict[str, Any]:
     """Build a ComfyUI job dict from a soldier record.
@@ -405,13 +395,12 @@ def build_prompt(record: dict[str, Any]) -> dict[str, Any]:
     Returns
     -------
     dict with keys:
-        slug, positive, negative, width, height, seed, filename_prefix,
-        model, steps, cfg, sampler, scheduler, denoise
+        slug, nombre, army, positive, negative, width, height, seed,
+        filename_prefix, model, steps, cfg, sampler, scheduler, denoise
     """
     slug = record.get("slug", "unknown")
     army = _army(record)
 
-    # Build positive prompt parts
     army_clause = _ARMY_CLAUSES.get(army, _ARMY_CLAUSES["confederacion"])
 
     subject = _map_subject(record)
@@ -421,7 +410,6 @@ def build_prompt(record: dict[str, Any]) -> dict[str, Any]:
     rasgos = _map_rasgos(record)
     vestidura = _map_vestidura(record)
 
-    # Assemble subject+role block
     subject_parts = [subject, rank]
     if especialidad:
         subject_parts.append(especialidad)
@@ -431,7 +419,6 @@ def build_prompt(record: dict[str, Any]) -> dict[str, Any]:
     subject_parts.extend(rasgos)
     subject_block = ", ".join(subject_parts)
 
-    # Assemble full positive
     pos_parts = [SHARED_POS, army_clause, subject_block]
     if _is_inquisition(record):
         pos_parts.append(_INQUISITOR_CLAUSE)

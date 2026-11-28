@@ -53,8 +53,8 @@ cp images/raw/syv_..._00012_.png prompts/inbox/20260628-oficial-propaganda/previ
 ## 5. Ranking → whitelist (el loop)
 
 El usuario pone `rating: 1-5` en el `entry.md`. Cuando esté rankeado, promové el
-link Obsidian a `prompts/whitelist.md`: `rating >= 4` → `## Positivos`,
-`rating <= 2` → `## Negativos`. Antes de la próxima generación, leé esa whitelist
+link Obsidian a `prompts/whitelist.md`: `rating >= 4` → `## Buenos`,
+`rating <= 2` → `## Malos`. Antes de la próxima generación, leé esa whitelist
 para reforzar lo que funcionó y evitar lo que no.
 
 ## Convenciones

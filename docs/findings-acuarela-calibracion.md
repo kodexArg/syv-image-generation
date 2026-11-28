@@ -48,7 +48,7 @@ La acuarela tiene **fondo papel BLANCO** → lo que hay que volver transparente 
 | Workflow | Qué es |
 |---|---|
 | `AcuarelaNegra` (ComfyUI user) | v4 chiaroscuro: prompt `Dramatic chiaroscuro watercolor portrait…`, CFG 1, gradiente negro-ámbar como gesto |
-| `workflows/syv_zimage_turbo.json` | base Z-Image Turbo GGUF (10 nodos), 704×960 |
+| `workflows/backup/syv_zimage_turbo.json` | base Z-Image Turbo GGUF (10 nodos), 704×960 |
 | `scripts/generate_zimage_panorama.py` | generación batch por API |
 | `scripts/prompt_compiler.py` | compilador determinista stat→descriptor |
 

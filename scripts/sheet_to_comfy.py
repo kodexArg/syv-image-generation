@@ -7,7 +7,7 @@ placeholder, empty by default: fill it per-render with a specific person +
 action) — concatenated at generation time. This script only:
   1. reads the syv-pj sheet for `edad`/`atributos.cuerpo` (slider math),
   2. builds the v7 API graph (3 sliders + 0-2 optional style LoRAs chained
-     after them, exactly like zit-v7.json's node 7/8 slots),
+     after them, exactly like workflows/backup/zit-v7.json's node 7/8 slots),
   3. submits it to ComfyUI and waits for the output filename(s).
 
 CFG-1 turbo models barely listen to long prompts — keep `scene` short
@@ -73,9 +73,7 @@ SHARED_SCENE = (
 )
 
 
-# ---------------------------------------------------------------------------
 # Sheet reader — only what the sliders need (edad, atributos.cuerpo, genero)
-# ---------------------------------------------------------------------------
 
 def find_sheet_path(slug: str) -> Path:
     p = SHEETS_DIR / f"{slug}.md"
@@ -92,7 +90,7 @@ def load_sheet(slug: str) -> dict[str, Any]:
         m = re.search(rf"^{key}:\s*(.*)$", fm, re.M)
         if not m:
             return default
-        value = re.sub(r"\s+#.*$", "", m.group(1))  # strip trailing YAML comment
+        value = re.sub(r"\s+#.*$", "", m.group(1))
         return value.strip().strip('"').strip("'")
 
     def cuerpo() -> int:
@@ -115,10 +113,8 @@ def load_sheet(slug: str) -> dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
 # Sliders — v7 workflow expects age/fat/muscle as LoraLoader strengths.
 # Starting points, not gospel — dial per-render.
-# ---------------------------------------------------------------------------
 
 def compute_sliders(sheet: dict[str, Any]) -> dict[str, float]:
     age_val = (sheet["edad"] // 10) - 3
@@ -136,11 +132,9 @@ def compute_sliders(sheet: dict[str, Any]) -> dict[str, float]:
     }
 
 
-# ---------------------------------------------------------------------------
-# v7 API-format ComfyUI workflow — mirrors zit-v7.json. Style LoRAs are
+# v7 API-format ComfyUI workflow — mirrors workflows/backup/zit-v7.json. Style LoRAs are
 # optional and chained after the 3 sliders (same position as v7's node 7/8
 # STYLE LoRA slots), 0-2 of them; omit `loras` entirely for the bare path.
-# ---------------------------------------------------------------------------
 
 def build_v7_api_workflow(
     scene: str,
@@ -237,7 +231,7 @@ def submit_generation(
 
     `seed`: pass an explicit int to force the same seed across style runs
     (e.g. comparing 3 LoRAs on the same character); omitted -> deterministic
-    from slug+timestamp, as before.
+    from slug+timestamp.
     `tag`: extra filename suffix (e.g. a lora key) so same-timestamp runs of
     the same slug under different styles don't overwrite each other.
     """
