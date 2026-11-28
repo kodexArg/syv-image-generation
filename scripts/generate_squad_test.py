@@ -32,7 +32,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import time
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -41,8 +40,6 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 BUILD_DIR = REPO_ROOT / "build"
 DOCS_TESTS = REPO_ROOT / "docs" / "tests"
 COMFYUI_API = "http://127.0.0.1:8188"
-POLL_INTERVAL = 2.0
-POLL_TIMEOUT = 400.0
 
 # Models we care about for comparison (same seed)
 MODELS = [
@@ -52,9 +49,7 @@ MODELS = [
     "sdxl_lightning_8step.safetensors",
 ]
 
-# ---------------------------------------------------------------------------
-# Path helpers (reuse from generate_portraits)
-# ---------------------------------------------------------------------------
+# Path helpers (copy of generate_portraits.find_personajes_dir)
 
 _CANDIDATE_ROOTS = [
     Path(__import__("os").environ.get("SYV_PJ_PATH", "")) if __import__("os").environ.get("SYV_PJ_PATH") else None,
@@ -71,9 +66,7 @@ def find_personajes_dir() -> Path:
             return candidate
     sys.exit("ERROR: No syv-pj personajes dir found.")
 
-# ---------------------------------------------------------------------------
-# Load real records (stdlib parser copy minimal)
-# ---------------------------------------------------------------------------
+# Load real records (minimal stdlib parser copy)
 
 def _parse_frontmatter(text: str) -> dict[str, Any]:
     if not text.startswith("---"):
@@ -168,10 +161,8 @@ def load_records(personajes_dir: Path, slugs: list[str]) -> list[dict[str, Any]]
             records.append(fm)
     return records
 
-# ---------------------------------------------------------------------------
 # Proposal characters (additional to fill squad / retirees / oficios)
 # These are "propuesta" for the test only. Not written to syv-pj.
-# ---------------------------------------------------------------------------
 
 PROPOSAL_RECORDS: list[dict[str, Any]] = [
     # --- Additional Colimbas / Reclutas for complete Conf squad ---
@@ -277,7 +268,7 @@ PROPOSAL_RECORDS: list[dict[str, Any]] = [
         "rasgos": [],
         "faccion": "resistencia_subterranea",
     },
-    # --- 10 oficios claros + personalidades interesantes (combat / unit useful) ---
+    # --- 9 oficios claros + personalidades interesantes (combat / unit useful) ---
     {
         "slug": "carlos-armero",
         "nombre": "Carlos 'El Cerrajero' Ibáñez",
@@ -414,7 +405,6 @@ def build_all_jobs() -> list[dict[str, Any]]:
     for rec in base_records:
         for model in MODELS:
             job = build_realistic_prompt(rec, model=model)
-            # Ensure consistent filename across runs
             job["filename_prefix"] = f"syv_real_{job['slug']}_{model.split('.')[0][:12]}"
             jobs.append(job)
     return jobs
@@ -422,7 +412,6 @@ def build_all_jobs() -> list[dict[str, Any]]:
 def write_proposal_md(jobs: list[dict[str, Any]], out_path: Path) -> None:
     """Write human proposal markdown listing every character + prompt (one per slug, note combos)."""
     DOCS_TESTS.mkdir(parents=True, exist_ok=True)
-    # Group by slug
     by_slug: dict[str, list[dict]] = {}
     for j in jobs:
         by_slug.setdefault(j["slug"], []).append(j)
@@ -430,9 +419,9 @@ def write_proposal_md(jobs: list[dict[str, Any]], out_path: Path) -> None:
     lines = []
     lines.append("# Propuesta — Gran Escuadra Realista de Combate (SyV)")
     lines.append("")
-    lines.append(f"- **Fecha:** 2026-06-27")
-    lines.append(f"- **Objetivo:** Probar creador de personaje múltiples veces con retratos creíbles, realistas, útiles para combate.")
-    lines.append(f"- **Canon:** Facciones, uniformes y paleta de `syv-docs` (Fuerzas Armadas / Resistencia Subterránea / Ejército Rojo). Paleta: olive drab #7B8A4E + celeste #8FB8D6 + crema #F3EEE4 + negro cálido #0C0B09. Estilo: realista artístico + gadgets low-tech retro-futuristas limitados (respeta Anatema Mecánico).")
+    lines.append("- **Fecha:** 2026-06-27")
+    lines.append("- **Objetivo:** Probar creador de personaje múltiples veces con retratos creíbles, realistas, útiles para combate.")
+    lines.append("- **Canon:** Facciones, uniformes y paleta de `syv-docs` (Fuerzas Armadas / Resistencia Subterránea / Ejército Rojo). Paleta: olive drab #7B8A4E + celeste #8FB8D6 + crema #F3EEE4 + negro cálido #0C0B09. Estilo: realista artístico + gadgets low-tech retro-futuristas limitados (respeta Anatema Mecánico).")
     lines.append(f"- **Total personajes:** {len(by_slug)}")
     lines.append(f"- **Modelos por personaje (mismo seed):** {', '.join(MODELS)}")
     lines.append("")
@@ -476,7 +465,6 @@ def write_jobs_json(jobs: list[dict[str, Any]], out_path: Path) -> None:
 
 def build_simple_workflow(job: dict[str, Any]) -> dict[str, Any]:
     """Minimal SDXL txt2img. For pony we still use it (prompt carries the pony scores)."""
-    # For lightning we use low steps + specific sampler already in job.
     return {
         "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": job["model"]}},
         "2": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["1", 1], "text": job["positive"]}},
@@ -514,20 +502,6 @@ def post_job(job: dict[str, Any]) -> str:
     print(f"  queued {job['slug']} @ {job['model'][:18]}... pid={prompt_id}")
     return prompt_id
 
-def wait_for(prompt_id: str) -> list[str]:
-    deadline = time.monotonic() + POLL_TIMEOUT
-    while time.monotonic() < deadline:
-        time.sleep(POLL_INTERVAL)
-        with urllib.request.urlopen(f"{COMFYUI_API}/history/{prompt_id}", timeout=15) as resp:
-            hist = json.loads(resp.read())
-        if prompt_id in hist:
-            outputs = hist[prompt_id].get("outputs", {})
-            imgs = []
-            for o in outputs.values():
-                imgs.extend([im.get("filename") for im in o.get("images", [])])
-            return imgs
-    return []
-
 def main() -> None:
     ap = argparse.ArgumentParser()
     mode = ap.add_mutually_exclusive_group()
@@ -555,10 +529,6 @@ def main() -> None:
                 print(f"  ERROR queuing {j['slug']}: {e}", file=sys.stderr)
         print(f"\nAll {len(prompt_ids)} jobs queued. Comfy is processing the queue.")
         print("Run `curl http://127.0.0.1:8188/queue` to watch. When empty, run `uv run scripts/export.py` then the comparison page script.")
-        # Optional: if you want to block until done, uncomment:
-        # for j, pid in prompt_ids:
-        #     imgs = wait_for(pid)
-        #     print(f"  {j['slug']}: {imgs}")
 
 if __name__ == "__main__":
     main()

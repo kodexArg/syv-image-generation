@@ -29,9 +29,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-# ---------------------------------------------------------------------------
 # Path resolution
-# ---------------------------------------------------------------------------
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BUILD_DIR = REPO_ROOT / "build"
@@ -59,9 +57,7 @@ def find_personajes_dir() -> Path:
     )
 
 
-# ---------------------------------------------------------------------------
 # Frontmatter parser (stdlib only — no PyYAML dependency)
-# ---------------------------------------------------------------------------
 
 def _parse_frontmatter(text: str) -> dict[str, Any]:
     """Minimal YAML-ish frontmatter parser sufficient for syv-pj records.
@@ -107,11 +103,9 @@ def _parse_yaml_block(lines: list[str], indent: int) -> tuple[dict[str, Any], in
                     next_stripped = lines[i].lstrip()
                     next_indent = len(lines[i]) - len(next_stripped)
                     if next_stripped.startswith("- "):
-                        # list
                         items = []
                         while i < len(lines):
                             ls = lines[i].lstrip()
-                            li = len(lines[i]) - len(ls)
                             if not ls.startswith("- "):
                                 break
                             item_val = ls[2:].strip()
@@ -124,7 +118,6 @@ def _parse_yaml_block(lines: list[str], indent: int) -> tuple[dict[str, Any], in
                         result[key] = items
                         continue
                     elif next_indent > current_indent:
-                        # nested dict
                         sub, consumed = _parse_yaml_block(lines[i:], next_indent)
                         result[key] = sub
                         i += consumed
@@ -136,13 +129,10 @@ def _parse_yaml_block(lines: list[str], indent: int) -> tuple[dict[str, Any], in
                     result[key] = None
                     continue
             else:
-                # inline scalar
                 val: Any = rest
-                # strip inline YAML quotes
                 if (val.startswith('"') and val.endswith('"')) or \
                    (val.startswith("'") and val.endswith("'")):
                     val = val[1:-1]
-                # coerce simple types
                 if val == "null" or val == "~":
                     val = None
                 elif val == "true":
@@ -167,10 +157,6 @@ def _parse_yaml_block(lines: list[str], indent: int) -> tuple[dict[str, Any], in
     return result, i
 
 
-# ---------------------------------------------------------------------------
-# Record loading
-# ---------------------------------------------------------------------------
-
 def load_records(personajes_dir: Path) -> list[dict[str, Any]]:
     records = []
     for md_file in sorted(personajes_dir.glob("*.md")):
@@ -192,10 +178,6 @@ def load_records(personajes_dir: Path) -> list[dict[str, Any]]:
     return records
 
 
-# ---------------------------------------------------------------------------
-# Dry run
-# ---------------------------------------------------------------------------
-
 def dry_run(records: list[dict[str, Any]], out_path: Path) -> list[dict[str, Any]]:
     # Import here so portrait_prompt.py is the single source of prompt logic
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -205,7 +187,6 @@ def dry_run(records: list[dict[str, Any]], out_path: Path) -> list[dict[str, Any
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(jobs, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    # Per-army summary
     counts: dict[str, int] = {}
     for j in jobs:
         counts[j["army"]] = counts.get(j["army"], 0) + 1
@@ -216,9 +197,7 @@ def dry_run(records: list[dict[str, Any]], out_path: Path) -> list[dict[str, Any
     return jobs
 
 
-# ---------------------------------------------------------------------------
 # Live run
-# ---------------------------------------------------------------------------
 
 def build_comfyui_workflow(job: dict[str, Any]) -> dict[str, Any]:
     """Standard 7-node SDXL txt2img graph."""
@@ -301,7 +280,6 @@ def post_and_wait(job: dict[str, Any]) -> None:
 
     print(f"  queued: {prompt_id}")
 
-    # Poll /history until done
     deadline = time.monotonic() + POLL_TIMEOUT
     while time.monotonic() < deadline:
         time.sleep(POLL_INTERVAL)
@@ -333,10 +311,6 @@ def live_run(records: list[dict[str, Any]]) -> None:
         except Exception as exc:
             print(f"  ERROR: {exc}", file=sys.stderr)
 
-
-# ---------------------------------------------------------------------------
-# CLI
-# ---------------------------------------------------------------------------
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)

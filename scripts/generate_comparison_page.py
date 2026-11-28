@@ -7,7 +7,7 @@ Uses SyV design tokens: deep ink bg, cream text, olive green accents, celeste hi
 Cards with name/role, short desc, 4 images (one per model), prompt excerpt.
 
 Run after export or point to images/raw filenames.
-Output: docs/comparisons/20260627-squad-realistic-comparison.html (or build/)
+Output: docs/comparisons/20260627-squad-realistic-comparison.html
 """
 
 from __future__ import annotations
@@ -23,7 +23,6 @@ OUT_DIR = DOCS / "comparisons"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 JOBS_JSON = BUILD / "squad_test_jobs.json"
-PROPOSAL = DOCS / "tests" / "20260627-gran-escuadra-realista.md"
 
 # Model display order and short labels
 MODEL_ORDER = [
@@ -35,7 +34,6 @@ MODEL_ORDER = [
 
 def load_jobs():
     data = json.loads(JOBS_JSON.read_text(encoding="utf-8"))
-    # group by slug
     by_slug = {}
     for j in data:
         by_slug.setdefault(j["slug"], []).append(j)
@@ -43,7 +41,6 @@ def load_jobs():
 
 def filename_for(job):
     # The SaveImage produces syv_real_<slug>_<modelshort>_00001_.png
-    # We use the prefix from job
     prefix = job.get("filename_prefix", f"syv_real_{job['slug']}")
     return f"{prefix}_00001_.png"
 
@@ -91,7 +88,6 @@ footer { padding: 1rem 2rem; font-size:.75rem; color:var(--muted); border-top:1p
         "<main>",
     ]
 
-    # Sort slugs roughly: conf squad first then others
     slugs = sorted(by_slug.keys())
 
     for slug in slugs:
@@ -105,9 +101,7 @@ footer { padding: 1rem 2rem; font-size:.75rem; color:var(--muted); border-top:1p
         html_parts.append("<div class='card'>")
         html_parts.append(f"<div class='card-header'><span class='name'>{nombre}</span> <span class='meta'><span class='badge'>{army_badge}</span> seed={seed} • {j0['width']}×{j0['height']}</span></div>")
 
-        # Images grid
         html_parts.append("<div class='grid'>")
-        # map model -> job
         model_map = {j["model"]: j for j in jobs}
         for model_full, label, short in MODEL_ORDER:
             j = model_map.get(model_full)
@@ -123,7 +117,6 @@ footer { padding: 1rem 2rem; font-size:.75rem; color:var(--muted); border-top:1p
             html_parts.append("</div>")
         html_parts.append("</div>")
 
-        # Prompt excerpt
         pos = j0.get("positive", "")[:420]
         html_parts.append(f"<div class='prompt'>{escape(pos)}...</div>")
 

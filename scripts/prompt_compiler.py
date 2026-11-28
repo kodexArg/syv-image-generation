@@ -23,7 +23,7 @@ from pathlib import Path
 
 PERSONAJES = Path(__file__).resolve().parent.parent.parent / "syv-pj/resources/personajes"
 
-# ---------- pools por banda (band = stat - 3, clamp -2..+3) ----------
+# pools por banda (band = stat - 3, clamp -2..+3)
 CUERPO = {
     -2: ["frail, gaunt frame", "scrawny, bony build", "sickly, wasted frame"],
     -1: ["slight, lean frame", "wiry, spare build", "thin, light frame"],
@@ -125,7 +125,7 @@ def compose(ficha: dict) -> str:
     return ". ".join(parts) + "."
 
 
-# ---------- lector de ficha (frontmatter mínimo, sin deps) ----------
+# lector de ficha (frontmatter mínimo, sin deps)
 def load_ficha(slug: str) -> dict:
     txt = (PERSONAJES / f"{slug}.md").read_text()
     fm = txt.split("---", 2)[1]
