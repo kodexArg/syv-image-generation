@@ -18,15 +18,20 @@ syv-image-generation/
 ├── AGENTS.md            ← el cerebro: flujo de retrato + reglas (CLAUDE.md → symlink)
 ├── docs/                ← guías de referencia
 │   ├── workflow.md      ← cómo correr una generación de punta a punta
-│   └── comfyui-setup.md ← root de ComfyUI, output dir, modelos, MCP
-├── workflows/           ← workflows ComfyUI versionados (.json + _api.json)
+│   ├── comfyui-setup.md ← root de ComfyUI, output dir, modelos, MCP
+│   ├── z-image-turbo.md ← modelo canónico actual: stack, receta, LoRAs
+│   └── findings-acuarela-calibracion.md ← hallazgos de calibración de acuarela
+├── workflows/           ← workflows ComfyUI versionados (.json + _api.json); los viejos en backup/
 ├── prompts/
 │   ├── inbox/           ← una carpeta por entrega: entry.md (prompt+metadata) + preview.png
-│   └── whitelist.md     ← curación: links Obsidian a los rankeados (Positivos / Negativos)
+│   ├── characters/      ← fichas compiladas por sheet_to_comfy.py
+│   └── whitelist.md     ← curación: links Obsidian a los rankeados (Buenos / Malos)
 ├── images/
 │   └── raw/             ← bulk crudo de ComfyUI (NO versionado, .gitignore)
 └── scripts/
-    └── export.py        ← copia los últimos PNG de ComfyUI/output → images/raw
+    ├── export.py        ← copia los últimos PNG de ComfyUI/output → images/raw
+    └── …                ← generadores de retratos y compiladores de prompts
+                           (generate_*.py, *_prompt.py, prompt_compiler.py, sheet_to_comfy.py)
 ```
 
 ## Flujo rápido

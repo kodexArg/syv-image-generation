@@ -15,8 +15,8 @@ venv/
 .mypy_cache/
 
 # Imágenes pesadas de prueba — por defecto NO se versionan.
-# Solo se commitean las imágenes seleccionadas (ver docs/workflow.md):
-# forzá con `git add -f images/seleccionadas/<archivo>`.
+# Las previews curadas se commitean dentro de prompts/inbox/<slug>/preview.png
+# (ver AGENTS.md); lo crudo de ComfyUI va a images/raw/.
 images/raw/
 *.tmp.png
 

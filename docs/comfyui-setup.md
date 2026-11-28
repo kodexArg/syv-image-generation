@@ -43,7 +43,7 @@ control por HTTP + `comfyctl` (igual de funcional). Ver el SKILL.md del skill.
 | Text encoder | `qwen_3_4b.safetensors` | `CLIPLoader` — type `lumina2` |
 | VAE | `ae.safetensors` | `VAELoader` |
 
-Fuente: HF `Comfy-Org/z_image_turbo` (sin token). Workflow: `syv_zimage_turbo.json`.
+Fuente: HF `Comfy-Org/z_image_turbo` (sin token). Workflow: `workflows/backup/syv_zimage_turbo.json`.
 Receta: `res_multistep`/`simple`, 8 steps, CFG 1, shift 3 (`ModelSamplingAuraFlow`),
 sin negativo (`ConditioningZeroOut`). Resolución mínima: 704×960.
 Pre-generación: matar `local-llm` para liberar ~1.9 GB VRAM (2060 Super 8GB).

@@ -16,7 +16,7 @@ Fuente: HF `Comfy-Org/z_image_turbo` (sin token de acceso).
 ## Receta canónica
 
 ```
-Workflow:    workflows/syv_zimage_turbo.json
+Workflow:    workflows/backup/syv_zimage_turbo.json
 Scheduler:  res_multistep / simple
 Sampler:    Euler o Euler Ancestral
 Steps:      8  (fijo — no mejora con más)
